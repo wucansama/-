@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>智慧校园 - 移动版</title>
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg: #f5f6fa;
+            --surface: #ffffff;
+            --text: #333333;
+            --text-secondary: #666666;
+            --text-light: #999999;
+            --border: #e0e0e0;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+        
+        /* 顶部状态栏 */
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            z-index: 1000;
+            color: white;
+        }
+        
+        .app-title { font-size: 16px; font-weight: bold; }
+        
+        .status-bar-controls { display: flex; align-items: center; gap: 8px; }
+        
+        .dark-toggle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .skin-colors { display: flex; gap: 4px; }
+        
+        .skin-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        
+        .skin-color.active { border-color: white; transform: scale(1.1); }
+        
+        /* 主内容区 */
+        .page-content {
+            padding-top: 60px;
+            padding-bottom: 10px;
+        }
+        
+        .page { display: none; padding: 12px; }
+        .page.active { display: block; }
+        
+        /* 每日一言 */
+        .quote-card {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+        
+        .quote-content { font-size: 14px; color: #92400e; line-height: 1.5; margin-bottom: 5px; }
+        .quote-author { font-size: 12px; color: #b45309; text-align: right; }
+        
+        /* 快捷功能 */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .quick-item {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 10px 4px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+        
+        .quick-item:active { transform: scale(0.95); opacity: 0.8; }
+        .quick-icon { font-size: 20px; margin-bottom: 2px; display: block; }
+        .quick-label { font-size: 10px; color: var(--text-secondary); }
+        
+        /* 统计卡片 */
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+        
+        .stat-card {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 10px 5px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .stat-card.highlight { background: var(--primary-gradient); color: white; }
+        .stat-value { font-size: 14px; font-weight: bold; margin-bottom: 2px; }
+        .stat-label { font-size: 9px; opacity: 0.8; }
+        
+        /* 区块标题 */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; margin-top: 12px; }
+        .section-title { font-size: 14px; font-weight: bold; }
+        .section-more { font-size: 12px; color: var(--primary); }
+        
+        /* 卡片 */
+        .card-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+        
+        .card-item {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .card-item:active { background: #f0f0f0; }
+        
+        .card-header { display: flex; align-items: center; margin-bottom: 6px; }
+        
+        .card-avatar {
+            width: 28px;
+            height: 28px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+        
+        .card-user { flex: 1; }
+        .card-user .name { font-size: 13px; font-weight: 500; }
+        .card-user .time { font-size: 10px; color: var(--text-light); }
+        
+        .card-badge {
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        .card-badge.study { background: #e8f5e8; color: #66bb6a; }
+        .card-badge.life { background: #fff8e1; color: #ffb74d; }
+        .card-badge.lost { background: #fce4ec; color: #ec407a; }
+        
+        .card-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+        .card-content { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+        
+        /* 课表卡片 */
+        .schedule-card {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .schedule-time { font-size: 11px; color: var(--primary); font-weight: 500; }
+        .schedule-name { font-size: 13px; font-weight: 500; margin: 3px 0; }
+        .schedule-info { font-size: 11px; color: var(--text-light); }
+        
+        .schedule-card.current { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-left-color: #4caf50; }
+        
+        /* 消费记录 */
+        .record-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            background: var(--surface);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .record-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--bg);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        
+        .record-info { flex: 1; }
+        .record-info h4 { font-size: 13px; margin-bottom: 2px; }
+        .record-info p { font-size: 10px; color: var(--text-light); }
+        .record-amount { font-size: 14px; font-weight: bold; color: #e74c3c; }
+        
+        /* 表单 */
+        .form-card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .form-title { font-size: 15px; font-weight: bold; margin-bottom: 12px; text-align: center; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--bg);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .btn:active { transform: scale(0.98); }
+        
+        /* 分类选择 */
+        .category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        
+        .category-item {
+            padding: 10px;
+            text-align: center;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .category-item.selected { border-color: var(--primary); background: rgba(102, 126, 234, 0.1); }
+        .category-item .icon { font-size: 20px; margin-bottom: 3px; }
+        .category-item .name { font-size: 11px; color: var(--text-secondary); }
+        
+        /* 成绩 */
+        .grade-header {
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            padding: 15px;
+            color: white;
+            margin-bottom: 12px;
+        }
+        
+        .grade-avatar { font-size: 28px; margin-bottom: 8px; }
+        .grade-info h3 { font-size: 15px; margin-bottom: 3px; }
+        .grade-info p { font-size: 11px; opacity: 0.9; }
+        
+        .grade-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; }
+        
+        .grade-stat {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .grade-stat .value { font-size: 16px; font-weight: bold; color: var(--primary); }
+        .grade-stat .label { font-size: 10px; color: var(--text-light); margin-top: 3px; }
+        
+        /* 步数 */
+        .steps-hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 12px;
+            padding: 15px;
+            color: white;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        
+        .steps-num { font-size: 28px; font-weight: bold; }
+        
+        .rank-list { background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        
+        .rank-item { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        .rank-item:last-child { border-bottom: none; }
+        .rank-num { width: 20px; font-size: 13px; font-weight: bold; color: var(--primary); }
+        .rank-item:nth-child(1) .rank-num { color: #ffd700; }
+        .rank-item:nth-child(2) .rank-num { color: #c0c0c0; }
+        .rank-item:nth-child(3) .rank-num { color: #cd7f32; }
+        .rank-avatar { width: 28px; height: 28px; background: var(--bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 8px; font-size: 12px; }
+        .rank-name { flex: 1; font-size: 13px; }
+        .rank-steps { font-size: 13px; font-weight: 500; color: #10b981; }
+        
+        /* AI聊天 */
+        .chat-container {
+            height: calc(100vh - 220px);
+            overflow-y: auto;
+            padding: 10px;
+            background: var(--surface);
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .chat-message { display: flex; gap: 8px; margin-bottom: 12px; }
+        .chat-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+        .chat-avatar.ai { background: var(--primary-gradient); }
+        .chat-avatar.user { background: #10b981; }
+        .chat-content { max: 70%; padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; }
+        .chat-content.ai { background: var(--bg); border-bottom-left-radius: 4px; }
+        .chat-content.user { background: var(--primary-gradient); color: white; border-bottom-right-radius: 4px; }
+        
+        .chat-input { display: flex; gap: 8px; }
+        .chat-input input { flex: 1; padding: 10px 14px; border: none; background: var(--bg); border-radius: 20px; font-size: 13px; }
+        .chat-input button { width: 38px; height: 38px; background: var(--primary-gradient); border: none; border-radius: 50%; color: white; font-size: 16px; cursor: pointer; }
+        
+        /* 个人 */
+        .profile-header {
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        
+        .profile-avatar { width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; overflow: hidden; }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-name { font-size: 16px; font-weight: bold; margin-bottom: 3px; }
+        .profile-stu { font-size: 12px; opacity: 0.9; }
+        
+        .menu-list { background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .menu-item { display: flex; align-items: center; padding: 12px 15px; border-bottom: 1px solid var(--border); }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-icon { font-size: 18px; margin-right: 10px; }
+        .menu-text { flex: 1; font-size: 14px; }
+        .menu-arrow { color: var(--text-light); font-size: 16px; }
+        
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--surface);
+            display: flex;
+            border-top: 1px solid var(--border);
+            z-index: 1000;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; padding: 6px 0; }
+        .nav-item.active .nav-icon { color: var(--primary); }
+        .nav-item.active .nav-label { color: var(--primary); font-weight: 500; }
+        .nav-icon { font-size: 20px; margin-bottom: 2px; color: var(--text-light); }
+        .nav-label { font-size: 10px; color: var(--text-light); }
+        
+        /* 弹窗 */
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: var(--surface); border-radius: 14px; width: 90%; max-width: 400px; padding: 15px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .modal-header h3 { font-size: 15px; }
+        .modal-close { font-size: 22px; color: var(--text-light); cursor: pointer; }
+        
+        /* 投票 */
+        .vote-item { background: var(--surface); border-radius: 10px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        .vote-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+        .vote-option { display: flex; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; cursor: pointer; }
+        .vote-option.selected { border-color: var(--primary); background: rgba(102,126,234,0.1); }
+        
+        /* 美食 */
+        .food-card { background: var(--surface); border-radius: 12px; overflow: hidden; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .food-img { height: 100px; background: linear-gradient(135deg, #ffecd2, #fcb69f); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+        .food-info { padding: 12px; }
+        .food-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .food-name { font-size: 14px; font-weight: 500; }
+        .food-rating { font-size: 13px; color: #f39c12; }
+        .food-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+        .food-tags { display: flex; gap: 6px; }
+        .food-tag { padding: 2px 8px; background: var(--bg); border-radius: 8px; font-size: 11px; color: var(--text-secondary); }
+        
+        /* 失物招领标签 */
+        .tab-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+        .tab-item { padding: 8px 16px; background: var(--surface); border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid var(--border); }
+        .tab-item.active { background: var(--primary-gradient); color: white; border: none; }
+        
+        /* 周次切换 */
+        .week-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+        .week-tab { padding: 6px 12px; background: var(--surface); border-radius: 15px; font-size: 12px; white-space: nowrap; cursor: pointer; border: 1px solid var(--border); }
+        .week-tab.active { background: var(--primary-gradient); color: white; border: none; }
+        
+        /* 空状态 */
+        .empty-state { text-align: center; padding: 30px; color: var(--text-light); }
+        .empty-icon { font-size: 40px; margin-bottom: 10px; }
+        .empty-text { font-size: 13px; }
+    </style>
+</head>
+<body>
+    <!-- 顶部状态栏 -->
+    <div class="status-bar">
+        <span class="app-title">智慧校园</span>
+        <div class="status-bar-controls">
+            <div class="dark-toggle" id="darkModeBtn"><span id="darkModeIcon">🌙</span></div>
+            <div class="skin-colors" id="skinColors">
+                <div class="skin-color active" data-skin="purple" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
+                <div class="skin-color" data-skin="blue" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);"></div>
+                <div class="skin-color" data-skin="green" style="background: linear-gradient(135deg, #10b981, #059669);"></div>
+                <div class="skin-color" data-skin="pink" style="background: linear-gradient(135deg, #ec4899, #be185d);"></div>
+                <div class="skin-color" data-skin="orange" style="background: linear-gradient(135deg, #f59e0b, #d97706);"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主内容区 -->
+    <div class="page-content">
+        <!-- 首页 -->
+        <div class="page active" id="page-home">
+            <!-- 每日一言 -->
+            <div class="quote-card">
+                <div class="quote-content" id="quoteContent">"长风破浪会有时，直挂云帆济沧海"</div>
+                <div class="quote-author" id="quoteAuthor">— 李白《行路难》</div>
+            </div>
+            
+            <!-- 快捷功能 -->
+            <div class="quick-grid">
+                <div class="quick-item" data-page="ai"><span class="quick-icon">🤖</span><span class="quick-label">武小信AI</span></div>
+                <div class="quick-item" data-page="steps"><span class="quick-icon">👟</span><span class="quick-label">步数打卡</span></div>
+                <div class="quick-item" data-page="forum"><span class="quick-icon">💬</span><span class="quick-label">校园论坛</span></div>
+                <div class="quick-item" data-page="record"><span class="quick-icon">💰</span><span class="quick-label">记账</span></div>
+                <div class="quick-item" data-page="grades"><span class="quick-icon">📝</span><span class="quick-label">成绩</span></div>
+            </div>
+            
+            <!-- 统计卡片 -->
+            <div class="stats-row">
+                <div class="stat-card highlight"><div class="stat-value" id="homeTotal">¥823</div><div class="stat-label">本月消费</div></div>
+                <div class="stat-card"><div class="stat-value" id="homeLeft">¥677</div><div class="stat-label">剩余预算</div></div>
+                <div class="stat-card"><div class="stat-value" id="homeSteps">8,562</div><div class="stat-label">今日步数</div></div>
+                <div class="stat-card"><div class="stat-value" id="homeCount">15</div><div class="stat-label">消费笔数</div></div>
+            </div>
+            
+            <!-- 今日课程 -->
+            <div class="section-header">
+                <span class="section-title">📅 今日课程</span>
+                <span class="section-more" onclick="switchPage('schedule')">查看全部 ›</span>
+            </div>
+            <div id="homeSchedule"></div>
+            
+            <!-- 最近消费 -->
+            <div class="section-header">
+                <span class="section-title">💰 最近消费</span>
+                <span class="section-more" onclick="switchPage('record')">记账 ›</span>
+            </div>
+            <div id="homeRecords"></div>
+            
+            <!-- 论坛最新 -->
+            <div class="section-header">
+                <span class="section-title">💬 论坛最新</span>
+                <span class="section-more" onclick="switchPage('forum')">更多 ›</span>
+            </div>
+            <div id="homeForum"></div>
+        </div>
+        
+        <!-- 记账页面 -->
+        <div class="page" id="page-record">
+            <div class="form-card">
+                <div class="form-title">✏️ 记一笔</div>
+                <div class="form-group">
+                    <label>消费类型</label>
+                    <div class="category-grid" id="categoryGrid">
+                        <div class="category-item selected" data-type="breakfast"><div class="icon">🍳</div><div class="name">早餐</div></div>
+                        <div class="category-item" data-type="lunch"><div class="icon">🍜</div><div class="name">午餐</div></div>
+                        <div class="category-item" data-type="dinner"><div class="icon">🍲</div><div class="name">晚餐</div></div>
+                        <div class="category-item" data-type="snack"><div class="icon">🍪</div><div class="name">零食</div></div>
+                        <div class="category-item" data-type="drink"><div class="icon">🧃</div><div class="name">饮料</div></div>
+                        <div class="category-item" data-type="other"><div class="icon">📦</div><div class="name">其他</div></div>
+                    </div>
+                </div>
+                <div class="form-group"><label>消费金额</label><input type="number" id="expenseAmount" placeholder="0.00" step="0.01"></div>
+                <div class="form-group"><label>备注说明</label><input type="text" id="expenseNote" placeholder="选填"></div>
+                <button class="btn" id="addExpenseBtn">✨ 确认添加</button>
+            </div>
+            <div class="section-header"><span class="section-title">📅 历史记录</span></div>
+            <div id="historyList"></div>
+        </div>
+        
+        <!-- 成绩页面 -->
+        <div class="page" id="page-grades">
+            <div class="grade-header">
+                <div class="grade-avatar">🎓</div>
+                <div class="grade-info"><h3>2024-2025学年第一学期</h3><p>计算机学院 · 软件工程专业</p></div>
+            </div>
+            <div class="grade-stats">
+                <div class="grade-stat"><div class="value" id="gpaValue">3.85</div><div class="label">平均绩点</div></div>
+                <div class="grade-stat"><div class="value" id="rankValue">12/156</div><div class="label">年级排名</div></div>
+                <div class="grade-stat"><div class="value" id="creditValue">86</div><div class="label">已获学分</div></div>
+            </div>
+            <div class="section-title" style="margin-bottom:10px;">📚 本学期成绩</div>
+            <div id="gradeList"></div>
+        </div>
+        
+        <!-- 课表页面 -->
+        <div class="page" id="page-schedule">
+            <div class="week-tabs" id="weekTabs">
+                <div class="week-tab active" data-week="3">第3周</div>
+                <div class="week-tab" data-week="4">第4周</div>
+                <div class="week-tab" data-week="5">第5周</div>
+                <div class="week-tab" data-week="6">第6周</div>
+                <div class="week-tab" data-week="7">第7周</div>
+            </div>
+            <div class="section-title" style="margin-bottom:10px;">📅 今日课程</div>
+            <div id="todaySchedule"></div>
+            <div class="section-title" style="margin:15px 0 10px;">📋 本周课程</div>
+            <div id="weekSchedule"></div>
+        </div>
+        
+        <!-- 失物招领 -->
+        <div class="page" id="page-lostfound">
+            <button class="btn" style="margin-bottom:12px;" id="showLostFoundBtn">+ 发布信息</button>
+            <div class="tab-switch">
+                <div class="tab-item active" data-tab="lost">寻物启事</div>
+                <div class="tab-item" data-tab="found">失物招领</div>
+            </div>
+            <div id="lostFoundList"></div>
+        </div>
+        
+        <!-- AI聊天 -->
+        <div class="page" id="page-ai">
+            <div class="chat-container" id="chatContainer"></div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="发送消息给武小信...">
+                <button id="sendChatBtn">➤</button>
+            </div>
+        </div>
+        
+        <!-- 步数 -->
+        <div class="page" id="page-steps">
+            <div class="steps-hero">
+                <div class="steps-num" id="todaySteps">8,562</div>
+                <div>今日步数</div>
+            </div>
+            <div class="form-card">
+                <div class="form-group"><input type="number" id="stepsInput" placeholder="输入今日步数"></div>
+                <button class="btn" id="addStepsBtn">记录步数</button>
+            </div>
+            <div class="section-title" style="margin-bottom:10px;">🏆 排行榜</div>
+            <div class="rank-list" id="stepsRank"></div>
+        </div>
+        
+        <!-- 论坛 -->
+        <div class="page" id="page-forum">
+            <button class="btn" style="margin-bottom:12px;" id="showForumBtn">+ 发布新帖</button>
+            <div class="tab-switch">
+                <div class="tab-item active" data-tab="all">全部</div>
+                <div class="tab-item" data-tab="study">学习</div>
+                <div class="tab-item" data-tab="life">生活</div>
+                <div class="tab-item" data-tab="trade">交易</div>
+            </div>
+            <div id="forumList"></div>
+        </div>
+        
+        <!-- 投票 -->
+        <div class="page" id="page-vote">
+            <div id="voteList"></div>
+        </div>
+        
+        <!-- 美食 -->
+        <div class="page" id="page-food">
+            <div id="foodList"></div>
+        </div>
+        
+        <!-- 地图 -->
+        <div class="page" id="page-map">
+            <div class="form-card">
+                <div class="form-title">🗺️ 校园导航</div>
+                <div class="form-group"><input type="text" id="mapSearch" placeholder="搜索目的地"></div>
+                <button class="btn" id="mapSearchBtn">查找路线</button>
+            </div>
+            <div id="mapResult" class="card-list"></div>
+        </div>
+        
+        <!-- 快递 -->
+        <div class="page" id="page-express">
+            <div class="form-card">
+                <div class="form-title">📦 快递查询</div>
+                <div class="form-group"><input type="text" id="expressInput" placeholder="输入快递单号"></div>
+                <button class="btn" id="queryExpressBtn">查询</button>
+            </div>
+            <div id="expressResult"></div>
+        </div>
+        
+        <!-- 个人 -->
+        <div class="page" id="page-profile">
+            <div class="profile-header" id="profileHeader">
+                <div class="profile-avatar"><img src="LOGO.png" alt="Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;font-size:30px;">👤</span></div>
+                <div class="profile-name" id="profileName">点击登录</div>
+                <div class="profile-stu" id="profileStu">登录后查看更多信息</div>
+            </div>
+            <div class="menu-list">
+                <div class="menu-item" data-page="grades"><div class="menu-icon">📝</div><div class="menu-text">成绩查询</div><div class="menu-arrow">›</div></div>
+                <div class="menu-item" data-page="schedule"><div class="menu-icon">📅</div><div class="menu-text">课程表</div><div class="menu-arrow">›</div></div>
+                <div class="menu-item" data-page="lostfound"><div class="menu-icon">🔍</div><div class="menu-text">失物招领</div><div class="menu-arrow">›</div></div>
+                <div class="menu-item" data-page="vote"><div class="menu-icon">🗳️</div><div class="menu-text">校园投票</div><div class="menu-arrow">›</div></div>
+                <div class="menu-item" data-page="food"><div class="menu-icon">🍽️</div><div class="menu-text">美食推荐</div><div class="menu-arrow">›</div></div>
+                <div class="menu-item" data-page="map"><div class="menu-icon">🗺️</div><div class="menu-text">校园导航</div><div class="menu-arrow">›</div></div>
+                <div class="menu-item" data-page="express"><div class="menu-icon">📦</div><div class="menu-text">快递查询</div><div class="menu-arrow">›</div></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部导航 -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-page="home"><div class="nav-icon">🏠</div><div class="nav-label">首页</div></div>
+        <div class="nav-item" data-page="record"><div class="nav-icon">💰</div><div class="nav-label">记账</div></div>
+        <div class="nav-item" data-page="schedule"><div class="nav-icon">📅</div><div class="nav-label">课表</div></div>
+        <div class="nav-item" data-page="forum"><div class="nav-icon">💬</div><div class="nav-label">论坛</div></div>
+        <div class="nav-item" data-page="profile"><div class="nav-icon">👤</div><div class="nav-label">我的</div></div>
+    </div>
+    
+    <!-- 弹窗 -->
+    <div class="modal" id="forumModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>发布新帖</h3><span class="modal-close" id="closeForumModal">×</span></div>
+            <div class="form-group"><input type="text" id="forumTitle" placeholder="帖子标题"></div>
+            <div class="form-group"><textarea id="forumContent" rows="3" placeholder="帖子内容"></textarea></div>
+            <button class="btn" id="submitForumBtn">发布</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="lostFoundModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>发布信息</h3><span class="modal-close" id="closeLostFoundModal">×</span></div>
+            <div class="form-group">
+                <select id="lfType"><option value="lost">寻物启事</option><option value="found">失物招领</option></select>
+            </div>
+            <div class="form-group"><input type="text" id="lfTitle" placeholder="标题"></div>
+            <div class="form-group"><textarea id="lfContent" rows="3" placeholder="详细内容"></textarea></div>
+            <button class="btn" id="submitLostFoundBtn">发布</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>校园登录</h3><span class="modal-close" id="closeLoginModal">×</span></div>
+            <div class="form-group"><input type="text" id="loginStuId" placeholder="学号"></div>
+            <div class="form-group"><input type="password" id="loginPwd" placeholder="密码"></div>
+            <button class="btn" id="doLoginBtn">登录</button>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let isDarkMode = false;
+        let isLoggedIn = false;
+        let selectedCategory = 'breakfast';
+        
+        const emojiMap = { breakfast: '🍳', lunch: '🍜', dinner: '🍲', snack: '🍪', drink: '🧃', other: '📦' };
+        
+        // 示例数据
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [
+            { id: 1, amount: 12, type: 'breakfast', note: '豆浆油条', date: '2025-05-12' },
+            { id: 2, amount: 18, type: 'lunch', note: '牛肉拉面', date: '2025-05-12' },
+            { id: 3, amount: 8, type: 'drink', note: '奶茶', date: '2025-05-11' },
+            { id: 4, amount: 25, type: 'dinner', note: '鸡公煲', date: '2025-05-11' },
+            { id: 5, amount: 15, type: 'snack', note: '零食', date: '2025-05-10' }
+        ];
+        
+        let grades = [
+            { semester: '2024-1', courses: [
+                { name: '数据结构', score: 92, credit: 4 },
+                { name: '操作系统', score: 88, credit: 3 },
+                { name: '计算机网络', score: 95, credit: 3 },
+                { name: '软件工程', score: 90, credit: 3 }
+            ]}
+        ];
+        
+        let schedule = {
+            1: [
+                { time: '08:00-09:40', name: '数据结构', location: '教学楼A301', teacher: '张老师' },
+                { time: '10:00-11:40', name: '操作系统', location: '实验楼B205', teacher: '李老师' }
+            ],
+            2: [
+                { time: '14:00-15:40', name: '计算机网络', location: '教学楼B402', teacher: '王老师' }
+            ],
+            3: [
+                { time: '08:00-09:40', name: '软件工程', location: '教学楼A201', teacher: '赵老师' },
+                { time: '10:00-11:40', name: '数据结构', location: '教学楼A301', teacher: '张老师' }
+            ],
+            4: [
+                { time: '16:00-17:40', name: '体育', location: '体育馆', teacher: '陈老师' }
+            ],
+            5: [
+                { time: '08:00-09:40', name: '操作系统', location: '实验楼B205', teacher: '李老师' }
+            ]
+        };
+        
+        let forumPosts = [
+            { id: 1, title: '期末复习资料分享', content: '整理了本学期重点难点，有需要的同学可以看看~', category: 'study', author: '软件学子', time: '2小时前', likes: 15, replies: 3 },
+            { id: 2, title: '出二手书', content: '数据结构教材全新，有需要的请联系~', category: 'trade', author: '小明', time: '5小时前', likes: 8, replies: 2 },
+            { id: 3, title: '拼单外卖', content: '有人一起点奶茶吗？满减可省钱', category: 'life', author: '小红', time: '昨天', likes: 12, replies: 5 }
+        ];
+        
+        let stepsData = [
+            { name: '软件学子', steps: 12580 },
+            { name: '小王', steps: 9876 },
+            { name: '小李', steps: 8234 },
+            { name: '小张', steps: 7562 },
+            { name: '小陈', steps: 6234 }
+        ];
+        
+        let votes = [
+            { id: 1, title: '周末活动投票', options: [{name: '篮球比赛', votes: 25}, {name: '羽毛球比赛', votes: 18}, {name: '电影放映', votes: 12}] },
+            { id: 2, title: '食堂满意度调查', options: [{name: '非常满意', votes: 45}, {name: '满意', votes: 30}, {name: '一般', votes: 15}] }
+        ];
+        
+        let foods = [
+            { name: '东苑川菜', rating: 4.5, desc: '口味正宗，价格实惠', tags: ['川菜', '午餐'] },
+            { name: '西苑麻辣烫', rating: 4.3, desc: '食材新鲜，麻辣过瘾', tags: ['麻辣', '晚餐'] },
+            { name: '南苑早餐', rating: 4.6, desc: '豆浆油条，经典味道', tags: ['早餐', '快餐'] }
+        ];
+        
+        let lostFound = [
+            { type: 'lost', title: '丢失校园卡', content: '昨晚在图书馆丢失，求捡到联系', author: '小明', time: '今天' },
+            { type: 'found', title: '捡到钥匙', content: '捡到一串钥匙，请失主联系', author: '小红', time: '昨天' }
+        ];
+        
+        let chatHistory = [];
+        
+        const quotes = [
+            { content: '长风破浪会有时，直挂云帆济沧海', author: '李白' },
+            { content: '路漫漫其修远兮，吾将上下而求索', author: '屈原' },
+            { content: '天道酬勤', author: '古语' },
+            { content: '读书破万卷，下笔如有神', author: '杜甫' }
+        ];
+        
+        const skinColors = {
+            purple: { primary: '#667eea', gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
+            blue: { primary: '#3b82f6', gradient: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)' },
+            green: { primary: '#10b981', gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' },
+            pink: { primary: '#ec4899', gradient: 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)' },
+            orange: { primary: '#f59e0b', gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' }
+        };
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            init();
+            bindEvents();
+        });
+        
+        function init() {
+            loadDarkMode();
+            loadLoginStatus();
+            renderAll();
+        }
+        
+        // 绑定事件
+        function bindEvents() {
+            // 快捷功能点击
+            document.querySelectorAll('.quick-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const page = this.dataset.page;
+                    if (page) switchPage(page);
+                });
+            });
+            
+            // 底部导航点击
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const page = this.dataset.page;
+                    if (page) switchPage(page);
+                });
+            });
+            
+            // 菜单点击
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const page = this.dataset.page;
+                    if (page) switchPage(page);
+                });
+            });
+            
+            // 深色模式
+            document.getElementById('darkModeBtn').addEventListener('click', toggleDarkMode);
+            
+            // 皮肤颜色
+            document.querySelectorAll('.skin-color').forEach(item => {
+                item.addEventListener('click', function() {
+                    const skin = this.dataset.skin;
+                    changeSkin(skin);
+                });
+            });
+            
+            // 消费类型
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    selectCategory(this, this.dataset.type);
+                });
+            });
+            
+            // 添加消费
+            document.getElementById('addExpenseBtn').addEventListener('click', addExpense);
+            
+            // 添加步数
+            document.getElementById('addStepsBtn').addEventListener('click', addSteps);
+            
+            // 周次切换
+            document.querySelectorAll('.week-tab').forEach(item => {
+                item.addEventListener('click', function() {
+                    switchWeek(this, this.dataset.week);
+                });
+            });
+            
+            // 论坛标签
+            document.querySelectorAll('#page-forum .tab-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    switchForumTab(this, this.dataset.tab);
+                });
+            });
+            
+            // 失物招领标签
+            document.querySelectorAll('#page-lostfound .tab-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    switchLfTab(this, this.dataset.tab);
+                });
+            });
+            
+            // 弹窗关闭
+            document.getElementById('closeForumModal').addEventListener('click', () => closeModal('forumModal'));
+            document.getElementById('closeLostFoundModal').addEventListener('click', () => closeModal('lostFoundModal'));
+            document.getElementById('closeLoginModal').addEventListener('click', () => closeModal('loginModal'));
+            
+            // 弹窗显示
+            document.getElementById('showForumBtn').addEventListener('click', () => showModal('forumModal'));
+            document.getElementById('showLostFoundBtn').addEventListener('click', () => showModal('lostFoundModal'));
+            document.getElementById('profileHeader').addEventListener('click', () => showModal('loginModal'));
+            
+            // 提交
+            document.getElementById('submitForumBtn').addEventListener('click', submitForumPost);
+            document.getElementById('submitLostFoundBtn').addEventListener('click', submitLostFound);
+            document.getElementById('doLoginBtn').addEventListener('click', doLogin);
+            
+            // AI聊天
+            document.getElementById('sendChatBtn').addEventListener('click', sendMessage);
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') sendMessage();
+            });
+        }
+        
+        // 深色模式
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            document.body.style.background = isDarkMode ? '#0f0f23' : '#f5f6fa';
+            document.querySelectorAll('.card-item, .form-card, .rank-list, .menu-list, .food-card, .schedule-card, .record-item, .vote-item').forEach(el => {
+                el.style.background = isDarkMode ? '#1a1a2e' : '#ffffff';
+            });
+            document.getElementById('darkModeIcon').textContent = isDarkMode ? '☀️' : '🌙';
+            localStorage.setItem('darkMode', isDarkMode);
+        }
+        
+        function loadDarkMode() {
+            if (localStorage.getItem('darkMode') === 'true') toggleDarkMode();
+        }
+        
+        // 皮肤切换
+        function changeSkin(skin) {
+            const colors = skinColors[skin];
+            document.documentElement.style.setProperty('--primary', colors.primary);
+            document.documentElement.style.setProperty('--primary-gradient', colors.gradient);
+            document.querySelector('.status-bar').style.background = colors.gradient;
+            
+            document.querySelectorAll('.skin-color').forEach(el => el.classList.remove('active'));
+            document.querySelector(`[data-skin="${skin}"]`).classList.add('active');
+            localStorage.setItem('skinColor', skin);
+        }
+        
+        // 页面切换
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            
+            const pages = ['home', 'record', 'schedule', 'forum', 'profile'];
+            document.querySelectorAll('.nav-item').forEach((item, i) => {
+                item.classList.toggle('active', pages[i] === page);
+            });
+            
+            if (page === 'home') renderHome();
+            if (page === 'record' || page === 'home') renderRecords();
+            if (page === 'grades') renderGrades();
+            if (page === 'schedule') renderSchedule();
+            if (page === 'lostfound') renderLostFound();
+            if (page === 'forum') renderForum();
+            if (page === 'steps') renderStepsRank();
+            if (page === 'vote') renderVotes();
+            if (page === 'food') renderFood();
+        }
+        
+        // 渲染首页
+        function renderHome() {
+            renderHomeSchedule();
+            renderHomeRecords();
+            renderHomeForum();
+        }
+        
+        function renderHomeSchedule() {
+            const day = new Date().getDay();
+            const todayClasses = schedule[day] || [];
+            const html = todayClasses.length ? todayClasses.map(c => `
+                <div class="schedule-card">
+                    <div class="schedule-time">${c.time}</div>
+                    <div class="schedule-name">${c.name}</div>
+                    <div class="schedule-info">📍 ${c.location} | 👤 ${c.teacher}</div>
+                </div>
+            `).join('') : '<div class="empty-state"><div class="empty-text">今天没有课程</div></div>';
+            document.getElementById('homeSchedule').innerHTML = html;
+        }
+        
+        function renderHomeRecords() {
+            const html = expenses.slice(0, 3).map(e => `
+                <div class="record-item">
+                    <div class="record-icon">${emojiMap[e.type]}</div>
+                    <div class="record-info"><h4>${e.note}</h4><p>${e.date}</p></div>
+                    <div class="record-amount">-¥${e.amount}</div>
+                </div>
+            `).join('') || '<div class="empty-state"><div class="empty-text">暂无消费记录</div></div>';
+            document.getElementById('homeRecords').innerHTML = html;
+        }
+        
+        function renderHomeForum() {
+            const html = forumPosts.slice(0, 2).map(p => `
+                <div class="card-item">
+                    <div class="card-header">
+                        <div class="card-avatar">${p.author.charAt(0)}</div>
+                        <div class="card-user"><div class="name">${p.author}</div><div class="time">${p.time}</div></div>
+                        <span class="card-badge ${p.category}">${p.category === 'study' ? '学习' : p.category === 'life' ? '生活' : '交易'}</span>
+                    </div>
+                    <div class="card-title">${p.title}</div>
+                    <div class="card-content">${p.content}</div>
+                </div>
+            `).join('') || '<div class="empty-state"><div class="empty-text">暂无帖子</div></div>';
+            document.getElementById('homeForum').innerHTML = html;
+        }
+        
+        // 渲染所有
+        function renderAll() {
+            renderHome();
+            renderRecords();
+            renderGrades();
+            renderSchedule();
+            renderLostFound();
+            renderForum();
+            renderStepsRank();
+            renderVotes();
+            renderFood();
+        }
+        
+        // 每日一言
+        function renderDailyQuote() {
+            const today = new Date();
+            const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+            const quote = quotes[dayOfYear % quotes.length];
+            document.getElementById('quoteContent').textContent = `"${quote.content}"`;
+            document.getElementById('quoteAuthor').textContent = `— ${quote.author}`;
+        }
+        
+        // 消费记录
+        function renderRecords() {
+            const total = expenses.reduce((s, e) => s + e.amount, 0);
+            const monthlyBudget = 1500;
+            const left = monthlyBudget - total;
+            document.getElementById('homeTotal').textContent = `¥${total}`;
+            document.getElementById('homeLeft').textContent = `¥${left}`;
+            document.getElementById('homeCount').textContent = expenses.length;
+            
+            const html = expenses.map(e => `
+                <div class="record-item">
+                    <div class="record-icon">${emojiMap[e.type]}</div>
+                    <div class="record-info"><h4>${e.note}</h4><p>${e.date}</p></div>
+                    <div class="record-amount">-¥${e.amount}</div>
+                </div>
+            `).join('') || '<div class="empty-state"><div class="empty-text">暂无记录</div></div>';
+            
+            document.getElementById('historyList').innerHTML = html;
+        }
+        
+        function addExpense() {
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            if (!amount || amount <= 0) { alert('请输入有效金额'); return; }
+            
+            const expense = {
+                id: Date.now(),
+                amount,
+                type: selectedCategory,
+                note: document.getElementById('expenseNote').value || emojiMap[selectedCategory],
+                date: new Date().toISOString().split('T')[0]
+            };
+            
+            expenses.unshift(expense);
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+            
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expenseNote').value = '';
+            renderRecords();
+            alert('添加成功！');
+        }
+        
+        function selectCategory(el, type) {
+            document.querySelectorAll('.category-item').forEach(i => i.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedCategory = type;
+        }
+        
+        // 成绩
+        function renderGrades() {
+            let totalPoints = 0, totalCredits = 0;
+            grades[0].courses.forEach(c => {
+                totalPoints += c.score * c.credit;
+                totalCredits += c.credit;
+            });
+            const gpa = (totalPoints / totalCredits).toFixed(2);
+            document.getElementById('gpaValue').textContent = gpa;
+            document.getElementById('creditValue').textContent = totalCredits;
+            
+            const html = grades[0].courses.map(c => `
+                <div class="card-item">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div><div style="font-weight:500;">${c.name}</div><div style="font-size:12px;color:#888;">${c.credit}学分</div></div>
+                        <div style="font-size:18px;font-weight:bold;color:${c.score>=60?'#10b981':'#e74c3c'};">${c.score}</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('gradeList').innerHTML = html;
+        }
+        
+        // 课表
+        function renderSchedule() {
+            renderWeekSchedule();
+            renderTodaySchedule();
+        }
+        
+        function renderTodaySchedule() {
+            const day = new Date().getDay();
+            const todayClasses = schedule[day] || [];
+            const html = todayClasses.map(c => `
+                <div class="schedule-card">
+                    <div class="schedule-time">${c.time}</div>
+                    <div class="schedule-name">${c.name}</div>
+                    <div class="schedule-info">📍 ${c.location} | 👤 ${c.teacher}</div>
+                </div>
+            `).join('') || '<div class="empty-state"><div class="empty-text">今天没有课程</div></div>';
+            document.getElementById('todaySchedule').innerHTML = html;
+        }
+        
+        function renderWeekSchedule() {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                const classes = schedule[i] || [];
+                html += `<div style="margin-bottom:10px;"><div style="font-size:12px;color:#888;margin-bottom:5px;">周${['一','二','三','四','五'][i-1]}</div>`;
+                html += classes.map(c => `
+                    <div class="schedule-card">
+                        <div class="schedule-time">${c.time}</div>
+                        <div class="schedule-name">${c.name}</div>
+                        <div class="schedule-info">📍 ${c.location}</div>
+                    </div>
+                `).join('') + '</div>';
+            }
+            document.getElementById('weekSchedule').innerHTML = html;
+        }
+        
+        function switchWeek(el, week) {
+            document.querySelectorAll('.week-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+        }
+        
+        // 失物招领
+        function renderLostFound() {
+            const html = lostFound.map(l => `
+                <div class="card-item">
+                    <div class="card-header">
+                        <span class="card-badge ${l.type === 'lost' ? 'lost' : 'study'}">${l.type === 'lost' ? '寻物' : '招领'}</span>
+                        <span style="margin-left:auto;color:#888;font-size:12px;">${l.time}</span>
+                    </div>
+                    <div class="card-title">${l.title}</div>
+                    <div class="card-content">${l.content}</div>
+                    <div style="font-size:12px;color:#888;margin-top:5px;">发布人：${l.author}</div>
+                </div>
+            `).join('') || '<div class="empty-state"><div class="empty-text">暂无信息</div></div>';
+            document.getElementById('lostFoundList').innerHTML = html;
+        }
+        
+        function switchLfTab(el, type) {
+            document.querySelectorAll('#page-lostfound .tab-item').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            const filtered = type === 'all' ? lostFound : lostFound.filter(l => l.type === type);
+        }
+        
+        // 论坛
+        function renderForum() {
+            const html = forumPosts.map(p => `
+                <div class="card-item">
+                    <div class="card-header">
+                        <div class="card-avatar">${p.author.charAt(0)}</div>
+                        <div class="card-user"><div class="name">${p.author}</div><div class="time">${p.time}</div></div>
+                        <span class="card-badge ${p.category}">${p.category === 'study' ? '学习' : p.category === 'life' ? '生活' : '交易'}</span>
+                    </div>
+                    <div class="card-title">${p.title}</div>
+                    <div class="card-content">${p.content}</div>
+                    <div style="display:flex;gap:15px;margin-top:8px;color:#888;font-size:12px;">
+                        <span>👍 ${p.likes}</span><span>💬 ${p.replies}</span>
+                    </div>
+                </div>
+            `).join('') || '<div class="empty-state"><div class="empty-text">暂无帖子</div></div>';
+            document.getElementById('forumList').innerHTML = html;
+        }
+        
+        function switchForumTab(el, type) {
+            document.querySelectorAll('#page-forum .tab-item').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            const filtered = type === 'all' ? forumPosts : forumPosts.filter(p => p.category === type);
+        }
+        
+        // 步数
+        function renderStepsRank() {
+            const todaySteps = stepsData[0].steps;
+            document.getElementById('todaySteps').textContent = todaySteps.toLocaleString();
+            document.getElementById('homeSteps').textContent = todaySteps.toLocaleString();
+            
+            const html = stepsData.map((s, i) => `
+                <div class="rank-item">
+                    <div class="rank-num">${i + 1}</div>
+                    <div class="rank-avatar">${s.name.charAt(0)}</div>
+                    <div class="rank-name">${s.name}</div>
+                    <div class="rank-steps">${s.steps.toLocaleString()}</div>
+                </div>
+            `).join('');
+            document.getElementById('stepsRank').innerHTML = html;
+        }
+        
+        function addSteps() {
+            const steps = parseInt(document.getElementById('stepsInput').value);
+            if (!steps || steps <= 0) { alert('请输入有效步数'); return; }
+            
+            stepsData[0].steps += steps;
+            document.getElementById('stepsInput').value = '';
+            renderStepsRank();
+            alert('步数添加成功！');
+        }
+        
+        // 投票
+        function renderVotes() {
+            const html = votes.map(v => `
+                <div class="vote-item">
+                    <div class="vote-title">${v.title}</div>
+                    ${v.options.map(o => `
+                        <div class="vote-option">
+                            <span style="flex:1;">${o.name}</span>
+                            <span style="color:#667eea;">${o.votes}票</span>
+                        </div>
+                    `).join('')}
+                    <button class="btn" style="margin-top:10px;padding:8px;">投票</button>
+                </div>
+            `).join('');
+            document.getElementById('voteList').innerHTML = html;
+        }
+        
+        // 美食
+        function renderFood() {
+            const html = foods.map(f => `
+                <div class="food-card">
+                    <div class="food-img">🍽️</div>
+                    <div class="food-info">
+                        <div class="food-header">
+                            <div class="food-name">${f.name}</div>
+                            <div class="food-rating">⭐ ${f.rating}</div>
+                        </div>
+                        <div class="food-desc">${f.desc}</div>
+                        <div class="food-tags">${f.tags.map(t => `<span class="food-tag">${t}</span>`).join('')}</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('foodList').innerHTML = html;
+        }
+        
+        // AI聊天
+        function addChatMessage(text, type) {
+            const container = document.getElementById('chatContainer');
+            const div = document.createElement('div');
+            div.className = 'chat-message';
+            div.innerHTML = `
+                <div class="chat-avatar ${type}">${type === 'ai' ? '🤖' : '👤'}</div>
+                <div class="chat-content ${type}">${text}</div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            addChatMessage(text, 'user');
+            chatHistory.push({ role: 'user', content: text });
+            
+            setTimeout(() => {
+                const responses = [
+                    '这个问题很有趣呢~让我来帮你解答一下吧！',
+                    '好的，我来帮你查一下相关信息。',
+                    '根据我的了解，你可以尝试这样做...',
+                    '欢迎使用武小信智能助手，有什么问题都可以问我哦！'
+                ];
+                const response = responses[Math.floor(Math.random() * responses.length)];
+                addChatMessage(response, 'ai');
+                chatHistory.push({ role: 'ai', content: response });
+            }, 500);
+            
+            input.value = '';
+        }
+        
+        // 弹窗
+        function showModal(id) {
+            document.getElementById(id).classList.add('show');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+        
+        function submitForumPost() {
+            const title = document.getElementById('forumTitle').value;
+            const content = document.getElementById('forumContent').value;
+            if (!title || !content) { alert('请填写完整'); return; }
+            
+            forumPosts.unshift({
+                id: Date.now(),
+                title,
+                content,
+                category: 'study',
+                author: '我',
+                time: '刚刚',
+                likes: 0,
+                replies: 0
+            });
+            
+            closeModal('forumModal');
+            document.getElementById('forumTitle').value = '';
+            document.getElementById('forumContent').value = '';
+            renderForum();
+            alert('发布成功！');
+        }
+        
+        function submitLostFound() {
+            const type = document.getElementById('lfType').value;
+            const title = document.getElementById('lfTitle').value;
+            const content = document.getElementById('lfContent').value;
+            if (!title || !content) { alert('请填写完整'); return; }
+            
+            lostFound.unshift({
+                type,
+                title,
+                content,
+                author: '我',
+                time: '刚刚'
+            });
+            
+            closeModal('lostFoundModal');
+            document.getElementById('lfTitle').value = '';
+            document.getElementById('lfContent').value = '';
+            renderLostFound();
+            alert('发布成功！');
+        }
+        
+        function doLogin() {
+            const stuId = document.getElementById('loginStuId').value;
+            const pwd = document.getElementById('loginPwd').value;
+            if (!stuId || !pwd) { alert('请输入学号和密码'); return; }
+            
+            isLoggedIn = true;
+            localStorage.setItem('campusLoggedIn', 'true');
+            document.getElementById('profileName').textContent = '软件学子';
+            document.getElementById('profileStu').textContent = '计算机学院 · 2025级';
+            closeModal('loginModal');
+            alert('登录成功！');
+        }
+        
+        function loadLoginStatus() {
+            if (localStorage.getItem('campusLoggedIn') === 'true') {
+                isLoggedIn = true;
+                document.getElementById('profileName').textContent = '软件学子';
+                document.getElementById('profileStu').textContent = '计算机学院 · 2025级';
+            }
+        }
+        
+        // 快递查询
+        document.getElementById('queryExpressBtn').addEventListener('click', function() {
+            const num = document.getElementById('expressInput').value;
+            if (!num) { alert('请输入快递单号'); return; }
+            document.getElementById('expressResult').innerHTML = `
+                <div class="card-item">
+                    <div class="card-title">快递运输中</div>
+                    <div class="card-content">
+                        <p>📍 已到达：某某驿站</p>
+                        <p>⏰ 时间：2025-05-12 14:30</p>
+                        <p>📦 状态：派送中</p>
+                    </div>
+                </div>
+            `;
+        });
+        
+        // 地图搜索
+        document.getElementById('mapSearchBtn').addEventListener('click', function() {
+            const dest = document.getElementById('mapSearch').value;
+            if (!dest) { alert('请输入目的地'); return; }
+            document.getElementById('mapResult').innerHTML = `
+                <div class="card-item">
+                    <div class="card-title">🗺️ ${dest}</div>
+                    <div class="card-content">
+                        <p>📍 位置：校园中心区域</p>
+                        <p>🚶 步行约5分钟</p>
+                        <p>🛝 途经：图书馆→教学楼→食堂</p>
+                    </div>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>
